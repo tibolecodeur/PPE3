@@ -37,7 +37,7 @@ function ajouterEmploye() {
         }
         $employe = ['nom' => $data['nom'], 'prenom' => $data['prenom'], 'num_tel' => $data['telephone'], 'role' => $data['role']];
     }
-    require __DIR__ . "/../view/Employe_Ajouter.php";
+    require __DIR__ . "/../view/Employe_form.php";
 }
 
 function modifierEmploye($id) {
@@ -57,7 +57,7 @@ function modifierEmploye($id) {
         $employe = array_merge($employe, ['nom' => $data['nom'], 'prenom' => $data['prenom'], 'num_tel' => $data['telephone'], 'role' => $data['role']]);
     }
 
-    require __DIR__ . "/../view/Employe_Modifier.php";
+    require __DIR__ . "/../view/Employe_form.php";
 }
 
 function supprimerEmploye($id) {

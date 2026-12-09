@@ -1,157 +1,94 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Postes d'Accostage - Port de La Rochelle</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
-    <style>
-        .container-main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container-main">
-        <main>
-            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                <h1 class="h2">
-                    <i class="bi bi-geo-alt"></i> Postes d'Accostage - <?= htmlspecialchars($quai->getNom()) ?>
-                </h1>
-                <div>
-                    <a href="index.php?page=quais" class="btn btn-secondary me-2">
-                        <i class="bi bi-arrow-left"></i> Retour aux quais
-                    </a>
-                    <a href="index.php?page=creer_poste&id_quai=<?= $quai->getId_quai() ?>" 
-                       class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i> Nouveau Poste
-                    </a>
-                </div>
-            </div>
+<?php
+$titrePage = 'Postes – ' . $quai->getNom();
+$succes = $_SESSION['success'] ?? ''; $erreur = $_SESSION['erreur'] ?? '';
+unset($_SESSION['success'], $_SESSION['erreur']);
+$idQuai = (int)$quai->getId_quai();
+require __DIR__ . '/layout/header.php';
+?>
 
-            <!-- Messages d'alerte -->
-            <?php if (isset($_SESSION['success'])): ?>
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle"></i> 
-                    <?= htmlspecialchars($_SESSION['success']) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                <?php unset($_SESSION['success']); ?>
-            <?php endif; ?>
-
-            <?php if (isset($_SESSION['erreur'])): ?>
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="bi bi-exclamation-triangle"></i> 
-                    <?= htmlspecialchars($_SESSION['erreur']) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                <?php unset($_SESSION['erreur']); ?>
-            <?php endif; ?>
-
-            <!-- Informations du quai -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header bg-info text-white">
-                            <h5 class="card-title mb-0">Informations du Quai</h5>
-                        </div>
-                        <div class="card-body">
-                            <p><strong>ID:</strong> <?= htmlspecialchars($quai->getId_quai()) ?></p>
-                            <p><strong>Nom:</strong> <?= htmlspecialchars($quai->getNom()) ?></p>
-                            <p><strong>Tirant d'eau maximum:</strong> 
-                                <span class="badge bg-primary">
-                                    <?= htmlspecialchars($quai->getTirant_eau_max()) ?> m
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header bg-success text-white">
-                            <h5 class="card-title mb-0">Types de Fret Autorisés</h5>
-                        </div>
-                        <div class="card-body">
-                            <?php if (empty($typesFret)): ?>
-                                <p class="text-muted">Aucun type de fret spécifié</p>
-                            <?php else: ?>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <?php foreach ($typesFret as $fret): ?>
-                                        <span class="badge bg-secondary">
-                                            <?= htmlspecialchars($fret['type']) ?>
-                                            <?php if ($fret['danger']): ?>
-                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i>
-                                            <?php endif; ?>
-                                        </span>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tableau des postes -->
-            <div class="card">
-                <div class="card-header bg-dark text-white">
-                    <h5 class="card-title mb-0">
-                        <i class="bi bi-list"></i> Liste des Postes d'Accostage
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <?php if (empty($postesAvecDisponibilite)): ?>
-                        <div class="alert alert-info text-center">
-                            <i class="bi bi-info-circle"></i> Aucun poste d'accostage pour ce quai
-                        </div>
-                    <?php else: ?>
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>ID Poste</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($postesAvecDisponibilite as $item): 
-                                        $poste = $item['poste'];
-                                        $disponible = $item['disponible'];
-                                    ?>
-                                        <tr>
-                                            <td>
-                                                <strong>#<?= htmlspecialchars($poste->getId_poste_accostage()) ?></strong>
-                                            </td>
-                                            <td>
-                                                <?php if ($disponible): ?>
-                                                    <span class="badge bg-success">
-                                                        <i class="bi bi-check-circle"></i> Disponible
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="badge bg-danger">
-                                                        <i class="bi bi-x-circle"></i> Occupé
-                                                    </span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td>
-                                                <div class="btn-group btn-group-sm">
-                                                    <?= bouton_supprimer('index.php?page=supprimer_poste&id_poste_accostage=' . (int)$poste->getId_poste_accostage(), 'Supprimer le poste #' . $poste->getId_poste_accostage() . ' ?', 'btn btn-sm btn-outline-danger', '<i class="bi bi-trash"></i> Supprimer') ?>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </main>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="index.php?page=quais"><?= icon('arrow-left') ?>Quais et postes</a>
+        <h1><?= e($quai->getNom()) ?></h1>
+        <p class="subtitle">Postes d'accostage et frets acceptés</p>
     </div>
+    <div class="page-actions">
+        <a href="index.php?page=modifier_quai&id_quai=<?= $idQuai ?>" class="btn btn-secondary"><?= icon('pencil') ?>Modifier le quai</a>
+        <a href="index.php?page=creer_poste&id_quai=<?= $idQuai ?>" class="btn btn-primary"><?= icon('plus') ?>Nouveau poste</a>
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?= alerte('success', $succes) ?>
+<?= alerte('danger', $erreur) ?>
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="titre-infos">
+        <div class="card-header"><h2 id="titre-infos">Caractéristiques</h2></div>
+        <div class="card-body">
+            <dl class="details">
+                <dt>Tirant d'eau maximum</dt><dd><?= e($quai->getTirant_eau_max()) ?> m</dd>
+                <dt>Nombre de postes</dt><dd><?= count($postesAvecDisponibilite) ?></dd>
+            </dl>
+        </div>
+    </section>
+    <section class="card" aria-labelledby="titre-frets">
+        <div class="card-header"><h2 id="titre-frets">Frets acceptés</h2></div>
+        <div class="card-body">
+            <?php if (empty($typesFret)): ?>
+                <p class="muted">Aucune restriction : tous les frets sont acceptés.</p>
+            <?php else: ?>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <?php foreach ($typesFret as $fret): ?>
+                        <span class="badge <?= $fret['danger'] ? 'badge-danger' : '' ?>" title="<?= e($fret['libelle']) ?>">
+                            <?= icon('package') ?><?= e($fret['type']) ?><?= $fret['danger'] ? ' · dangereux' : '' ?>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+</div>
+
+<section class="card" aria-labelledby="titre-postes">
+    <div class="card-header"><h2 id="titre-postes">Postes d'accostage</h2></div>
+    <?php if (empty($postesAvecDisponibilite)): ?>
+        <div class="empty">
+            <?= icon('map-pin') ?>
+            <p>Aucun poste d'accostage sur ce quai.</p>
+            <a href="index.php?page=creer_poste&id_quai=<?= $idQuai ?>" class="btn btn-primary"><?= icon('plus') ?>Créer un poste</a>
+        </div>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Poste</th>
+                        <th scope="col">Statut aujourd'hui</th>
+                        <th scope="col" class="th-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($postesAvecDisponibilite as $item): $idPoste = (int)$item['poste']->getId_poste_accostage(); ?>
+                        <tr>
+                            <td><strong>Poste <?= $idPoste ?></strong></td>
+                            <td>
+                                <?php if ($item['disponible']): ?>
+                                    <span class="badge badge-success"><?= icon('circle-check') ?>Disponible</span>
+                                <?php else: ?>
+                                    <span class="badge badge-danger"><?= icon('circle-x') ?>Occupé</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <?= bouton_supprimer('index.php?page=supprimer_poste&id_poste_accostage=' . $idPoste, 'Supprimer le poste ' . $idPoste . ' ?', 'btn btn-ghost btn-sm btn-icon', icon('trash') . '<span class="sr-only">Supprimer le poste ' . $idPoste . '</span>') ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
+
+<?php require __DIR__ . '/layout/footer.php'; ?>

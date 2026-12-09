@@ -44,13 +44,20 @@ function creerNavire() {
         }
     }
     
-    // Récupérer les données pour les listes déroulantes
+    // Valeurs du formulaire : vides, ou saisie conservée après une erreur
+    $navire = $_SERVER['REQUEST_METHOD'] === 'POST'
+        ? ['nom' => $nom, 'autorise' => $autorise, 'longueur' => $_POST['longueur'] ?? '', 'largeur' => $_POST['largeur'] ?? '',
+           'tirant_eau' => $_POST['tirant_eau'] ?? '', 'capacite' => $_POST['capacite'] ?? '', 'propulseur' => $propulseur,
+           'remorqueur' => $remorqueur, 'id_fret' => $id_fret, 'id' => $id_armateur, 'id_port' => $id_port]
+        : ['nom' => '', 'autorise' => 1, 'longueur' => '', 'largeur' => '', 'tirant_eau' => '', 'capacite' => '',
+           'propulseur' => 0, 'remorqueur' => 0, 'id_fret' => '', 'id' => '', 'id_port' => ''];
+
     $frets = getAllFrets();
     $armateurs = getAllArmateurs();
     $ports = getAllPorts();
-    
-    // Afficher le formulaire
-    require __DIR__ . '/../view/Navire_create.php';
+    $titre = 'Nouveau navire';
+    $action = 'index.php?page=navire_create';
+    require __DIR__ . '/../view/Navire_form.php';
 }
 
 // Fonction pour afficher les détails d'un navire
@@ -110,12 +117,19 @@ function modifierNavire($id_navire) {
         }
     }
     
-    // Récupérer les données pour les listes déroulantes
+    // Après une erreur, réafficher la saisie de l'utilisateur
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $navire = array_merge($navire, ['nom' => $nom, 'autorise' => $autorise, 'longueur' => $_POST['longueur'] ?? '',
+            'largeur' => $_POST['largeur'] ?? '', 'tirant_eau' => $_POST['tirant_eau'] ?? '', 'capacite' => $_POST['capacite'] ?? '',
+            'propulseur' => $propulseur, 'remorqueur' => $remorqueur, 'id_fret' => $id_fret, 'id' => $id_armateur, 'id_port' => $id_port]);
+    }
+
     $frets = getAllFrets();
     $armateurs = getAllArmateurs();
     $ports = getAllPorts();
-    
-    require __DIR__ . '/../view/Navire_modifier.php';
+    $titre = 'Modifier ' . $navire['nom'];
+    $action = 'index.php?page=navire_modifier&id_navire=' . (int)$id_navire;
+    require __DIR__ . '/../view/Navire_form.php';
 }
 
 // Fonction pour supprimer un navire
