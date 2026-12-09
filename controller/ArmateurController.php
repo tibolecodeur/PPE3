@@ -92,10 +92,19 @@ function supprimerArmateur($id_armateur) {
         exit;
     }
     
+    // Refuser la suppression si des navires sont rattachés à cet armateur
+    $nbNavires = countNaviresByArmateur($id_armateur);
+    if ($nbNavires > 0) {
+        header('Location: index.php?page=armateurs&error=' . urlencode("Suppression impossible : $nbNavires navire(s) rattaché(s) à cet armateur."));
+        exit;
+    }
+
     // Supprimer l'armateur
-    if (deleteArmateur($id_armateur)) {
+    try {
+        deleteArmateur($id_armateur);
         header('Location: index.php?page=armateurs&success=' . urlencode('Armateur supprimé avec succès'));
-    } else {
+    } catch (PDOException $e) {
+        error_log($e);
         header('Location: index.php?page=armateurs&error=' . urlencode('Erreur lors de la suppression'));
     }
     exit;

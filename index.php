@@ -8,8 +8,29 @@ require_once "controller/ArmateurController.php";
 require_once 'controller/LoginController.php';
 require_once 'model/SessionModel.php';
 require_once "config/config.php";
+require_once "config/helpers.php";
+
+// Filet de sécurité : aucune erreur technique (SQL, chemins...) n'est montrée à l'utilisateur.
+set_exception_handler(function (Throwable $e) {
+    error_log($e);
+    http_response_code(500);
+    echo "Une erreur est survenue. Veuillez réessayer ou contacter l'administrateur.";
+});
 
 $page = $_GET['page'] ?? "login";
+
+// Tout envoi de formulaire doit porter le jeton CSRF de la session.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valide()) {
+    http_response_code(400);
+    exit("Requête invalide ou expirée. Rechargez la page et réessayez.");
+}
+
+// Les suppressions ne sont acceptées qu'en POST (jamais via un simple lien).
+$pagesSuppression = ['supprimerEmploye', 'escale_supprimer', 'navire_supprimer', 'armateur_supprimer', 'supprimer_quai', 'supprimer_poste'];
+if (in_array($page, $pagesSuppression, true) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit("Méthode non autorisée.");
+}
 
 // Gestion de la déconnexion
 if (isset($_POST['action']) && $_POST['action'] === 'logout') {

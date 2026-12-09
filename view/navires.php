@@ -287,6 +287,9 @@
                 flex-direction: column;
             }
         }
+        /* Boutons de suppression envoyés en POST */
+        .form-inline { display: inline; margin: 0; }
+        .form-inline button { border: none; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -379,9 +382,7 @@
                                         <a href="index.php?page=navire_modifier&id_navire=<?= $navire['id_navire'] ?>" class="btn-small btn-warning" title="Modifier">
                                             ✏️ Modifier
                                         </a>
-                                        <a href="index.php?page=navire_supprimer&id_navire=<?= $navire['id_navire'] ?>" class="btn-small btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce navire ?');" title="Supprimer">
-                                            🗑️ Supprimer
-                                        </a>
+                                        <?= bouton_supprimer('index.php?page=navire_supprimer&id_navire=' . (int)$navire['id_navire'], 'Supprimer ce navire ?') ?>
                                     </div>
                                 </td>
                             </tr>

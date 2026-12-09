@@ -4,17 +4,14 @@ function getConnexionArmateur() {
     static $pdo = null;
     
     if ($pdo === null) {
-        try {
-            $dsn = 'mysql:host=localhost;dbname=escale;charset=utf8mb4';
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ];
-            $pdo = new PDO($dsn, 'root', '', $options);
-        } catch (PDOException $e) {
-            die('Erreur de connexion à la base de données : ' . $e->getMessage());
-        }
+        // En cas d'échec, l'exception remonte au gestionnaire global (message générique, détail dans les logs).
+        $dsn = 'mysql:host=localhost;dbname=escale;charset=utf8mb4';
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ];
+        $pdo = new PDO($dsn, 'root', '', $options);
     }
     
     return $pdo;

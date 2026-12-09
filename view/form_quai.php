@@ -62,6 +62,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="">
+                        <?= csrf_field() ?>
                         <div class="mb-3">
                             <label for="nom" class="form-label">Nom du Quai *</label>
                             <input type="text" class="form-control" id="nom" name="nom" 

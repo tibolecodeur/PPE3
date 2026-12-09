@@ -315,6 +315,9 @@
                 justify-content: center;
             }
         }
+        /* Boutons de suppression envoyés en POST */
+        .form-inline { display: inline; margin: 0; }
+        .form-inline button { border: none; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -393,12 +396,7 @@
                                            title="Modifier">
                                             ✏️ Modifier
                                         </a>
-                                        <a href="index.php?page=supprimerEmploye&id=<?= $emp['id_employee'] ?>" 
-                                           class="btn-small btn-danger" 
-                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet employé ?');"
-                                           title="Supprimer">
-                                            🗑️ Supprimer
-                                        </a>
+                                        <?= bouton_supprimer('index.php?page=supprimerEmploye&id=' . (int)$emp['id_employee'], 'Supprimer cet employé ?') ?>
                                     </div>
                                 </td>
                             </tr>

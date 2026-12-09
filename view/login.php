@@ -194,6 +194,7 @@
             
             <!-- Formulaire de connexion -->
             <form method="post">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="user">Login :</label>
                     <input type="text" name="user" id="user" required>

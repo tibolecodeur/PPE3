@@ -1,28 +1,39 @@
 <?php
 class UserModel {
-    // Objet PDO pour la connexion à la base de données
     private $pdo;
 
-    // Constructeur : initialise la connexion PDO à la base 'escale'
     public function __construct() {
-        $this->pdo = new PDO('mysql:host=localhost;dbname=escale', 'root', '');
+        $this->pdo = Database::getInstance();
     }
 
-    // Vérifie les identifiants de connexion pour la table 'utilisateur'
-    // $login : identifiant saisi
-    // $mdp : mot de passe saisi
-    
+    // Vérifie les identifiants. Renvoie l'utilisateur ou false.
     public function checkLogin($login, $mdp) {
         $stmt = $this->pdo->prepare("SELECT * FROM utilisateur WHERE login = ?");
         $stmt->execute([$login]);
-        $user = $stmt->fetch();
-        // Vérifie que l'utilisateur existe et que le mot de passe SHA-256 correspond
-        if ($user && hash('sha256', $mdp) === $user['mdp']) {
-            return $user; // Connexion réussie
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$user) {
+            return false;
         }
-        return false; // Connexion échouée
+
+        if (password_verify($mdp, $user['mdp'])) {
+            if (password_needs_rehash($user['mdp'], PASSWORD_DEFAULT)) {
+                $this->changerMotDePasse($user['id_utilisateur'], $mdp);
+            }
+            return $user;
+        }
+
+        // Ancien format (SHA-256 sans sel) : accepté une dernière fois puis converti automatiquement.
+        if (hash_equals($user['mdp'], hash('sha256', $mdp))) {
+            $this->changerMotDePasse($user['id_utilisateur'], $mdp);
+            return $user;
+        }
+
+        return false;
     }
 
-    // ...existing code...
+    private function changerMotDePasse($id_utilisateur, $mdp) {
+        $stmt = $this->pdo->prepare("UPDATE utilisateur SET mdp = ? WHERE id_utilisateur = ?");
+        $stmt->execute([password_hash($mdp, PASSWORD_DEFAULT), $id_utilisateur]);
+    }
 }
 ?>

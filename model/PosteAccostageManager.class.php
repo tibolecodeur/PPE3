@@ -43,37 +43,6 @@ class PosteAccostageManager {
         return null;
     }
 
-    public function creerPoste(PosteAccostage $poste) {
-    try {
-        // Récupérer le prochain ID manuellement
-        $queryMaxId = "SELECT COALESCE(MAX(id_poste_accostage), 0) + 1 as next_id FROM poste_accostage";
-        $stmtMaxId = $this->db->prepare($queryMaxId);
-        $stmtMaxId->execute();
-        $nextId = $stmtMaxId->fetch(PDO::FETCH_ASSOC)['next_id'];
-        
-        error_log("Prochain ID manuel pour poste: " . $nextId);
-        
-        $query = "INSERT INTO poste_accostage (id_poste_accostage, id_quai) VALUES (:id_poste_accostage, :id_quai)";
-        
-        $stmt = $this->db->prepare($query);
-        $stmt->bindValue(':id_poste_accostage', $nextId, PDO::PARAM_INT);
-        $stmt->bindValue(':id_quai', $poste->getId_quai(), PDO::PARAM_INT);
-        
-        $result = $stmt->execute();
-        
-        if ($result) {
-            error_log("Poste créé avec ID manuel: " . $nextId);
-            return $nextId;
-        }
-        
-        return false;
-        
-    } catch (Exception $e) {
-        error_log("Exception dans creerPoste: " . $e->getMessage());
-        throw $e;
-    }
-}
-
     public function supprimerPoste($id_poste_accostage) {
     try {
         $this->db->beginTransaction();
@@ -103,9 +72,11 @@ class PosteAccostageManager {
 }
 
     public function isPosteDisponible($id_poste_accostage) {
+        // Occupé si une escale couvre la date du jour (départ inconnu = toujours à quai).
         $query = "SELECT COUNT(*) FROM escale 
                   WHERE id_poste_accostage = :id_poste_accostage 
-                  AND date_depart IS NULL";
+                  AND date_arrive <= CURDATE()
+                  AND (date_depart IS NULL OR date_depart >= CURDATE())";
         
         $stmt = $this->db->prepare($query);
         $stmt->bindValue(':id_poste_accostage', $id_poste_accostage, PDO::PARAM_INT);
@@ -113,34 +84,12 @@ class PosteAccostageManager {
         
         return $stmt->fetchColumn() == 0;
     }
+    // Crée le poste (identifiant généré par AUTO_INCREMENT) et renvoie son identifiant.
     public function creerPosteEtRetournerId($data) {
-    try {
-        // 1. Trouver le prochain ID disponible
-        $queryMaxId = "SELECT MAX(id_poste_accostage) as max_id FROM poste_accostage";
-        $stmtMaxId = $this->db->prepare($queryMaxId);
-        $stmtMaxId->execute();
-        $maxId = $stmtMaxId->fetch(PDO::FETCH_ASSOC)['max_id'];
-        $nextId = ($maxId ? $maxId : 0) + 1;
-
-        // 2. Insérer avec l'ID manuel
-        $query = "INSERT INTO poste_accostage (id_poste_accostage, id_quai) VALUES (:id_poste_accostage, :id_quai)";
-        
-        $stmt = $this->db->prepare($query);
-        $stmt->bindValue(':id_poste_accostage', $nextId, PDO::PARAM_INT);
+        $stmt = $this->db->prepare("INSERT INTO poste_accostage (id_quai) VALUES (:id_quai)");
         $stmt->bindValue(':id_quai', $data['id_quai'], PDO::PARAM_INT);
-        
-        $result = $stmt->execute();
-        
-        if ($result) {
-            return $nextId;
-        }
-        
-        return 0;
-        
-    } catch (Exception $e) {
-        error_log("Exception dans creerPosteEtRetournerId: " . $e->getMessage());
-        throw $e;
+        $stmt->execute();
+        return (int)$this->db->lastInsertId();
     }
-}
 }
 ?>

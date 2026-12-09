@@ -54,6 +54,7 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" action="">
+                        <?= csrf_field() ?>
                         <div class="mb-3">
                             <label class="form-label">Quai associé</label>
                             <input type="text" class="form-control" value="<?= htmlspecialchars($quai->getNom()) ?> (ID: <?= $quai->getId_quai() ?>)" disabled>

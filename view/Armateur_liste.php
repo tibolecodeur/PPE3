@@ -314,6 +314,9 @@
                 justify-content: center;
             }
         }
+        /* Boutons de suppression envoyés en POST */
+        .form-inline { display: inline; margin: 0; }
+        .form-inline button { border: none; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -397,12 +400,7 @@
                                            class="btn-small btn-warning" title="Modifier">
                                             ✏️ Modifier
                                         </a>
-                                        <a href="index.php?page=armateur_supprimer&id_armateur=<?= $armateur['id'] ?>" 
-                                           class="btn-small btn-danger"
-                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer l\'armateur <?= htmlspecialchars($armateur['nom']) ?> ?\n\nAttention : Cela supprimera également tous ses navires !');"
-                                           title="Supprimer">
-                                            🗑️ Supprimer
-                                        </a>
+                                        <?= bouton_supprimer('index.php?page=armateur_supprimer&id_armateur=' . (int)$armateur['id'], 'Supprimer l\'armateur ' . $armateur['nom'] . ' ?') ?>
                                     </div>
                                 </td>
                             </tr>

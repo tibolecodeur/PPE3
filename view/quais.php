@@ -357,6 +357,9 @@
                 flex-direction: column;
             }
         }
+        /* Boutons de suppression envoyés en POST */
+        .form-inline { display: inline; margin: 0; }
+        .form-inline button { border: none; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -435,12 +438,7 @@
                                            title="Modifier">
                                             ✏️ Modifier
                                         </a>
-                                        <a href="index.php?page=supprimer_quai&id_quai=<?= $quai->getId_quai() ?>" 
-                                           class="btn-small btn-danger" 
-                                           title="Supprimer"
-                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer le quai <?= addslashes($quai->getNom()) ?> ?')">
-                                            🗑️ Supprimer
-                                        </a>
+                                        <?= bouton_supprimer('index.php?page=supprimer_quai&id_quai=' . (int)$quai->getId_quai(), 'Supprimer le quai ' . $quai->getNom() . ' ?') ?>
                                     </div>
                                 </td>
                             </tr>

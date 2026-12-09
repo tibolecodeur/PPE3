@@ -33,10 +33,13 @@ function creerNavire() {
         } else {
             try {
                 insertNavire($nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_armateur, $id_port);
-                header('Location: index.php?page=navires&success=Navire créé avec succès');
+                header('Location: index.php?page=navires&success=' . urlencode('Navire créé avec succès'));
                 exit;
+            } catch (PDOException $e) {
+                error_log($e);
+                $error = 'Erreur lors de la création du navire.';
             } catch (Exception $e) {
-                $error = 'Erreur lors de la création : ' . $e->getMessage();
+                $error = $e->getMessage();
             }
         }
     }
@@ -47,7 +50,7 @@ function creerNavire() {
     $ports = getAllPorts();
     
     // Afficher le formulaire
-    require __DIR__ . '/../view/navire_create.php';
+    require __DIR__ . '/../view/Navire_create.php';
 }
 
 // Fonction pour afficher les détails d'un navire
@@ -55,16 +58,16 @@ function afficherNavire($id_navire) {
     $navire = getNavireById($id_navire);
     
     if (!$navire) {
-        header('Location: index.php?page=navires&error=Navire non trouvé');
+        header('Location: index.php?page=navires&error=' . urlencode('Navire non trouvé'));
         exit;
     }
     
-    // Récupérer les infos supplémentaires pour l'affichage
-    $frets = getAllFrets();
-    $armateurs = getAllArmateurs();
-    $ports = getAllPorts();
+    // Libellés lisibles à la place des identifiants
+    $fret = array_column(getAllFrets(), null, 'id_fret')[$navire['id_fret']] ?? null;
+    $armateur = array_column(getAllArmateurs(), null, 'id')[$navire['id']] ?? null;
+    $port = array_column(getAllPorts(), null, 'id_port')[$navire['id_port']] ?? null;
     
-    require __DIR__ . '/../view/navire_details.php';
+    require __DIR__ . '/../view/Navire_details.php';
 }
 
 // Fonction pour modifier un navire
@@ -74,7 +77,7 @@ function modifierNavire($id_navire) {
     $success = '';
     
     if (!$navire) {
-        header('Location: index.php?page=navires&error=Navire non trouvé');
+        header('Location: index.php?page=navires&error=' . urlencode('Navire non trouvé'));
         exit;
     }
     
@@ -96,10 +99,13 @@ function modifierNavire($id_navire) {
         } else {
             try {
                 updateNavire($id_navire, $nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_armateur, $id_port);
-                header('Location: index.php?page=navires&success=Navire modifié avec succès');
+                header('Location: index.php?page=navires&success=' . urlencode('Navire modifié avec succès'));
                 exit;
+            } catch (PDOException $e) {
+                error_log($e);
+                $error = 'Erreur lors de la modification du navire.';
             } catch (Exception $e) {
-                $error = 'Erreur lors de la modification : ' . $e->getMessage();
+                $error = $e->getMessage();
             }
         }
     }
@@ -109,16 +115,23 @@ function modifierNavire($id_navire) {
     $armateurs = getAllArmateurs();
     $ports = getAllPorts();
     
-    require __DIR__ . '/../view/navire_modifier.php';
+    require __DIR__ . '/../view/Navire_modifier.php';
 }
 
 // Fonction pour supprimer un navire
 function supprimerNavire($id_navire) {
+    $nbEscales = countEscalesByNavire($id_navire);
+    if ($nbEscales > 0) {
+        header('Location: index.php?page=navires&error=' . urlencode("Suppression impossible : ce navire est utilisé par $nbEscales escale(s)."));
+        exit;
+    }
+
     try {
         deleteNavire($id_navire);
-        header('Location: index.php?page=navires&success=Navire supprimé avec succès');
-    } catch (Exception $e) {
-        header('Location: index.php?page=navires&error=Erreur lors de la suppression : ' . $e->getMessage());
+        header('Location: index.php?page=navires&success=' . urlencode('Navire supprimé avec succès'));
+    } catch (PDOException $e) {
+        error_log($e);
+        header('Location: index.php?page=navires&error=' . urlencode('Erreur lors de la suppression du navire.'));
     }
     exit;
 }

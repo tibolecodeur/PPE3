@@ -138,12 +138,7 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group btn-group-sm">
-                                                    <a href="index.php?page=supprimer_poste&id_poste_accostage=<?= $poste->getId_poste_accostage() ?>" 
-                                                       class="btn btn-outline-danger" 
-                                                       title="Supprimer"
-                                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer le poste #<?= $poste->getId_poste_accostage() ?> ?')">
-                                                        <i class="bi bi-trash"></i> Supprimer
-                                                    </a>
+                                                    <?= bouton_supprimer('index.php?page=supprimer_poste&id_poste_accostage=' . (int)$poste->getId_poste_accostage(), 'Supprimer le poste #' . $poste->getId_poste_accostage() . ' ?', 'btn btn-sm btn-outline-danger', '<i class="bi bi-trash"></i> Supprimer') ?>
                                                 </div>
                                             </td>
                                         </tr>

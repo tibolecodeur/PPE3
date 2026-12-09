@@ -82,10 +82,10 @@ CREATE TABLE `employee` (
 
 INSERT INTO `employee` (`id_employee`, `nom`, `prenom`, `num_tel`, `role`) VALUES
 (1, 'Moreau', 'Thomas', '0612345678', 'docker'),
-(2, 'Petit', 'Marie', '0623456789', 'pilote'),
+(2, 'Petit', 'Marie', '0623456789', 'docker'),
 (3, 'Durand', 'Luc', '0634567890', 'docker'),
-(4, 'Leroy', 'Paul', '064567890', 'docker'),
-(5, 'Simoa', 'Juli', '000000000', 'docker');
+(4, 'Leroy', 'Paul', '064567890', 'pilote'),
+(5, 'Simoa', 'Juli', '000000000', 'pilote');
 
 -- --------------------------------------------------------
 
@@ -316,6 +316,14 @@ CREATE TABLE `utilisateur` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- Compte administrateur initial : login « admin », mot de passe « Rochelle-Admin-2026 »
+-- À CHANGER dès la première installation (voir README).
+--
+
+INSERT INTO `utilisateur` (`id_utilisateur`, `nom`, `prenom`, `login`, `mdp`, `date_creation`, `id_role`) VALUES
+(1, 'Administrateur', NULL, 'admin', '$2y$10$wkTVpT3Du1QUw7d5E9e3yOfN47SNIkqq0Jc1fZ6Z0/5OowVfQHoQS', '2026-12-09', 1);
+
+--
 -- Index pour les tables déchargées
 --
 
@@ -413,6 +421,30 @@ ALTER TABLE `utilisateur`
 --
 -- AUTO_INCREMENT pour les tables déchargées
 --
+
+--
+-- AUTO_INCREMENT pour la table `armateur`
+--
+ALTER TABLE `armateur`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `navire`
+--
+ALTER TABLE `navire`
+  MODIFY `id_navire` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `quai`
+--
+ALTER TABLE `quai`
+  MODIFY `id_quai` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `poste_accostage`
+--
+ALTER TABLE `poste_accostage`
+  MODIFY `id_poste_accostage` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `employee`

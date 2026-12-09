@@ -27,7 +27,7 @@ class QuaiController {
             
         } catch (Exception $e) {
             error_log("Erreur dans listeQuais: " . $e->getMessage());
-            $_SESSION['erreur'] = "Erreur lors du chargement des quais: " . $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors du chargement des quais");
             require 'view/quais.php';
         }
     }
@@ -65,7 +65,7 @@ class QuaiController {
             
         } catch (Exception $e) {
             error_log("Erreur dans listePostes: " . $e->getMessage());
-            $_SESSION['erreur'] = "Erreur lors du chargement des postes: " . $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors du chargement des postes");
             header('Location: index.php?page=quais');
             exit();
         }
@@ -105,7 +105,7 @@ class QuaiController {
                     }
                 } catch (Exception $e) {
                     $this->db->rollBack();
-                    $_SESSION['erreur'] = "Erreur lors de la création du quai: " . $e->getMessage();
+                    $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la création du quai");
                 }
             }
         }
@@ -161,7 +161,7 @@ class QuaiController {
                         }
                     } catch (Exception $e) {
                         $this->db->rollBack();
-                        $_SESSION['erreur'] = "Erreur lors de la modification: " . $e->getMessage();
+                        $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la modification");
                     }
                 }
             }
@@ -170,7 +170,7 @@ class QuaiController {
             
         } catch (Exception $e) {
             error_log("Erreur dans modifierQuai: " . $e->getMessage());
-            $_SESSION['erreur'] = "Erreur lors de la modification: " . $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la modification");
             header('Location: index.php?page=quais');
             exit();
         }
@@ -186,7 +186,7 @@ class QuaiController {
                 $_SESSION['erreur'] = "Erreur lors de la suppression du quai";
             }
         } catch (Exception $e) {
-            $_SESSION['erreur'] = $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la suppression");
         }
         
         header('Location: index.php?page=quais');
@@ -228,7 +228,7 @@ class QuaiController {
             
         } catch (Exception $e) {
             error_log("Erreur dans creerPoste: " . $e->getMessage());
-            $_SESSION['erreur'] = "Erreur lors de la création: " . $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la création");
             header("Location: index.php?page=postes&id_quai=$id_quai");
             exit();
         }
@@ -246,7 +246,7 @@ class QuaiController {
                 $_SESSION['erreur'] = "Erreur lors de la suppression du poste";
             }
         } catch (Exception $e) {
-            $_SESSION['erreur'] = $e->getMessage();
+            $_SESSION['erreur'] = $this->messageErreur($e, "Erreur lors de la suppression");
         }
 
         if (isset($poste)) {
@@ -255,6 +255,12 @@ class QuaiController {
             header('Location: index.php?page=quais');
         }
         exit();
+    }
+
+    // Les erreurs métier (Exception) sont affichées telles quelles ; les erreurs SQL restent dans les logs.
+    private function messageErreur(Exception $e, string $contexte): string {
+        error_log($e);
+        return $e instanceof PDOException ? $contexte . '.' : $e->getMessage();
     }
 
     private function validerDonneesQuai($data) {

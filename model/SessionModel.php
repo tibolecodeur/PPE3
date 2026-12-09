@@ -7,7 +7,10 @@ class SessionModel {
     }
 
     public function createSession($user) {
+        // Nouvel identifiant de session à la connexion (protection contre la fixation de session)
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id_utilisateur'];
+        $_SESSION['id_role'] = $user['id_role'];
         $_SESSION['username'] = $user['login'];
     }
 

@@ -264,6 +264,7 @@
         <div class="user-info">
             <span>Connecté en tant que : <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Utilisateur') ?></strong></span>
             <form method="POST" action="index.php" style="margin: 0;">
+                <?= csrf_field() ?>
                 <input type="hidden" name="action" value="logout">
                 <button type="submit" class="logout-btn">Déconnexion</button>
             </form>

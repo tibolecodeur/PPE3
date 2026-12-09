@@ -1,17 +1,9 @@
-<?php
-// Définition des variables depuis les paramètres GET/POST
-$action = $_GET['action'] ?? 'create';
-$id_navire = intval($_GET['id_navire'] ?? ($_POST['id_navire'] ?? 0));
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php 
-        echo ($action === 'create') ? 'Ajouter un navire' : 
-             (($action === 'view') ? 'Détails du navire' : 'Modifier le navire');
-    ?></title>
+    <title>Détails du navire - Port de La Rochelle</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -145,163 +137,72 @@ $id_navire = intval($_GET['id_navire'] ?? ($_POST['id_navire'] ?? 0));
 </head>
 <body>
     <div class="container">
-        <?php
-        // Déterminer les valeurs pour préremplir le formulaire
-        $values = [
-            'nom' => $navire['nom'] ?? '',
-            'autorise' => $navire['autorise'] ?? 0,
-            'longueur' => $navire['longueur'] ?? '',
-            'largeur' => $navire['largeur'] ?? '',
-            'tirant_eau' => $navire['tirant_eau'] ?? '',
-            'capacite' => $navire['capacite'] ?? '',
-            'propulseur' => $navire['propulseur'] ?? 0,
-            'remorqueur' => $navire['remorqueur'] ?? 0,
-            'id_fret' => $navire['id_fret'] ?? '',
-            'id' => $navire['id'] ?? '',
-            'id_port' => $navire['id_port'] ?? '',
-        ];
-        $readonly = ($action === 'view') ? 'readonly' : '';
-        $disabled = ($action === 'view') ? 'disabled' : '';
-        ?>
+        <h2>Détails du navire</h2>
 
-        <?php if ($action === 'view'): ?>
-            <!-- MODE AFFICHAGE -->
-            <h2>Détails du navire</h2>
+        <div class="info-group">
+            <div class="info-label">Nom</div>
+            <div class="info-value"><?= e($navire['nom']) ?></div>
+        </div>
 
-            <div class="info-group">
-                <div class="info-label">Nom</div>
-                <div class="info-value"><?= htmlspecialchars($values['nom']) ?></div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">Statut</div>
-                <div class="info-value">
-                    <?php if ($values['autorise']): ?>
-                        <span class="badge badge-success">✓ Autorisé</span>
-                    <?php else: ?>
-                        <span class="badge badge-danger">✗ Non autorisé</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">Dimensions</div>
-                <div class="info-value">
-                    Longueur: <?= htmlspecialchars($values['longueur']) ?> m | 
-                    Largeur: <?= htmlspecialchars($values['largeur']) ?> m | 
-                    Tirant d'eau: <?= htmlspecialchars($values['tirant_eau']) ?> m
-                </div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">Capacité</div>
-                <div class="info-value"><?= htmlspecialchars($values['capacite']) ?> tonnes</div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">Équipements</div>
-                <div class="info-value">
-                    <?php if ($values['propulseur']): ?>
-                        <span class="badge badge-success">Propulseur</span>
-                    <?php endif; ?>
-                    <?php if ($values['remorqueur']): ?>
-                        <span class="badge badge-success">Remorqueur</span>
-                    <?php endif; ?>
-                    <?php if (!$values['propulseur'] && !$values['remorqueur']): ?>
-                        <span style="color: #999;">Aucun équipement spécial</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">ID Fret</div>
-                <div class="info-value"><?= htmlspecialchars($values['id_fret']) ?></div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">ID Armateur</div>
-                <div class="info-value"><?= htmlspecialchars($values['id']) ?></div>
-            </div>
-
-            <div class="info-group">
-                <div class="info-label">ID Port</div>
-                <div class="info-value"><?= htmlspecialchars($values['id_port']) ?></div>
-            </div>
-
-            <div class="btn-group">
-                <a href="index.php?page=navires" class="btn btn-secondary">Retour à la liste</a>
-            </div>
-
-        <?php else: ?>
-            <!-- MODE FORMULAIRE (CREATE ou UPDATE) -->
-            <h2><?php echo ($action === 'create') ? 'Ajouter un navire' : 'Modifier le navire'; ?></h2>
-
-            <form method="post" action="navire_details.php?action=<?php echo htmlspecialchars($action); ?><?php if ($id_navire) echo '&id_navire=' . $id_navire; ?>">
-                <?php if ($action !== 'create'): ?>
-                    <input type="hidden" name="id_navire" value="<?php echo $id_navire; ?>">
+        <div class="info-group">
+            <div class="info-label">Statut</div>
+            <div class="info-value">
+                <?php if ($navire['autorise']): ?>
+                    <span class="badge badge-success">✓ Autorisé</span>
+                <?php else: ?>
+                    <span class="badge badge-danger">✗ Non autorisé</span>
                 <?php endif; ?>
+            </div>
+        </div>
 
-                <div class="form-group">
-                    <label for="nom">Nom *</label>
-                    <input type="text" name="nom" id="nom" value="<?php echo htmlspecialchars($values['nom']); ?>" <?php echo $readonly; ?> required>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Dimensions</div>
+            <div class="info-value">
+                Longueur : <?= e($navire['longueur']) ?> m |
+                Largeur : <?= e($navire['largeur']) ?> m |
+                Tirant d'eau : <?= e($navire['tirant_eau']) ?> m
+            </div>
+        </div>
 
-                <div class="checkbox-group">
-                    <input type="checkbox" name="autorise" id="autorise" value="1" <?php echo ($values['autorise'] ? 'checked' : ''); ?> <?php echo $disabled; ?>>
-                    <label for="autorise">Autorisé</label>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Capacité</div>
+            <div class="info-value"><?= e($navire['capacite']) ?> tonnes</div>
+        </div>
 
-                <div class="form-group">
-                    <label for="longueur">Longueur (m)</label>
-                    <input type="number" step="0.1" name="longueur" id="longueur" value="<?php echo htmlspecialchars($values['longueur']); ?>" <?php echo $readonly; ?>>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Équipements</div>
+            <div class="info-value">
+                <?php if ($navire['propulseur']): ?>
+                    <span class="badge badge-success">Propulseur</span>
+                <?php endif; ?>
+                <?php if ($navire['remorqueur']): ?>
+                    <span class="badge badge-success">Remorqueur</span>
+                <?php endif; ?>
+                <?php if (!$navire['propulseur'] && !$navire['remorqueur']): ?>
+                    <span style="color: #999;">Aucun équipement spécial</span>
+                <?php endif; ?>
+            </div>
+        </div>
 
-                <div class="form-group">
-                    <label for="largeur">Largeur (m)</label>
-                    <input type="number" step="0.1" name="largeur" id="largeur" value="<?php echo htmlspecialchars($values['largeur']); ?>" <?php echo $readonly; ?>>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Type de fret</div>
+            <div class="info-value"><?= $fret ? e($fret['type'] . ' - ' . $fret['libelle']) : '-' ?></div>
+        </div>
 
-                <div class="form-group">
-                    <label for="tirant_eau">Tirant d'eau (m)</label>
-                    <input type="number" step="0.1" name="tirant_eau" id="tirant_eau" value="<?php echo htmlspecialchars($values['tirant_eau']); ?>" <?php echo $readonly; ?>>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Armateur</div>
+            <div class="info-value"><?= $armateur ? e(trim($armateur['nom'] . ' ' . $armateur['prenom'])) : '-' ?></div>
+        </div>
 
-                <div class="form-group">
-                    <label for="capacite">Capacité (t)</label>
-                    <input type="number" step="0.1" name="capacite" id="capacite" value="<?php echo htmlspecialchars($values['capacite']); ?>" <?php echo $readonly; ?>>
-                </div>
+        <div class="info-group">
+            <div class="info-label">Port d'attache</div>
+            <div class="info-value"><?= $port ? e($port['nom'] . ' - ' . $port['ville']) : '-' ?></div>
+        </div>
 
-                <div class="checkbox-group">
-                    <input type="checkbox" name="propulseur" id="propulseur" value="1" <?php echo ($values['propulseur'] ? 'checked' : ''); ?> <?php echo $disabled; ?>>
-                    <label for="propulseur">Propulseur</label>
-                </div>
-
-                <div class="checkbox-group">
-                    <input type="checkbox" name="remorqueur" id="remorqueur" value="1" <?php echo ($values['remorqueur'] ? 'checked' : ''); ?> <?php echo $disabled; ?>>
-                    <label for="remorqueur">Remorqueur</label>
-                </div>
-
-                <div class="form-group">
-                    <label for="id_fret">ID Fret</label>
-                    <input type="number" name="id_fret" id="id_fret" value="<?php echo htmlspecialchars($values['id_fret']); ?>" <?php echo $readonly; ?>>
-                </div>
-
-                <div class="form-group">
-                    <label for="id">ID Armateur</label>
-                    <input type="number" name="id" id="id" value="<?php echo htmlspecialchars($values['id']); ?>" <?php echo $readonly; ?>>
-                </div>
-
-                <div class="form-group">
-                    <label for="id_port">ID Port</label>
-                    <input type="number" name="id_port" id="id_port" value="<?php echo htmlspecialchars($values['id_port']); ?>" <?php echo $readonly; ?>>
-                </div>
-
-                <div class="btn-group">
-                    <a href="index.php?page=navires" class="btn btn-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-primary"><?php echo ($action === 'create') ? 'Créer' : 'Enregistrer'; ?></button>
-                </div>
-            </form>
-        <?php endif; ?>
+        <div class="btn-group">
+            <a href="index.php?page=navires" class="btn btn-secondary">Retour à la liste</a>
+            <a href="index.php?page=navire_modifier&id_navire=<?= (int)$navire['id_navire'] ?>" class="btn btn-primary">Modifier</a>
+        </div>
     </div>
 </body>
 </html>

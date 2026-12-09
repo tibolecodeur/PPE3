@@ -1,6 +1,5 @@
 <?php
-require_once 'model/UserModel.php';
-require_once __DIR__ . '/../model/Navire.php'; // modèle Navire (doit implémenter getAll())
+require_once __DIR__ . '/../model/UserModel.php';
 
 class LoginController {
 

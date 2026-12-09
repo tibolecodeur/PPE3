@@ -134,6 +134,7 @@
         <?php endif; ?>
 
         <form method="POST" action="index.php?page=navire_create">
+            <?= csrf_field() ?>
             
             <div class="form-group">
                 <label for="nom">Nom du navire *</label>

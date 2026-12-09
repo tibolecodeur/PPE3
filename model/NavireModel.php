@@ -1,5 +1,5 @@
 <?php
-require_once "connexion.php"; // ton fichier de connexion
+require_once __DIR__ . "/Connexion.php";
 
 function getNavires() {
     $pdo = getConnexion(); // récupérer la connexion
@@ -42,14 +42,25 @@ function insertNavire($nom, $autorise, $longueur, $largeur, $tirant_eau, $capaci
     ]);
 }
 
-function updateNavire($id_navire, $nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_port) {
+function updateNavire($id_navire, $nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_armateur, $id_port) {
+    if (empty($id_fret) || empty($id_armateur) || empty($id_port)) {
+        throw new Exception("Le type de fret, l'armateur et le port sont obligatoires");
+    }
+
     $pdo = getConnexion();
     $stmt = $pdo->prepare("
-        UPDATE navire SET 
-        nom=?, autorise=?, longueur=?, largeur=?, tirant_eau=?, capacite=?, propulseur=?, remorqueur=?, id_fret=?, id_port=? 
+        UPDATE navire SET
+        nom=?, autorise=?, longueur=?, largeur=?, tirant_eau=?, capacite=?, propulseur=?, remorqueur=?, id_fret=?, id=?, id_port=?
         WHERE id_navire=?
     ");
-    $stmt->execute([$nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_port, $id_navire]);
+    $stmt->execute([$nom, $autorise, $longueur, $largeur, $tirant_eau, $capacite, $propulseur, $remorqueur, $id_fret, $id_armateur, $id_port, $id_navire]);
+}
+
+// Nombre d'escales qui utilisent ce navire (une suppression est alors impossible).
+function countEscalesByNavire($id_navire) {
+    $stmt = getConnexion()->prepare("SELECT COUNT(*) FROM escale WHERE id_navire = ?");
+    $stmt->execute([$id_navire]);
+    return (int)$stmt->fetchColumn();
 }
 
 function deleteNavire($id_navire) {

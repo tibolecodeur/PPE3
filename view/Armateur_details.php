@@ -180,6 +180,7 @@
             <?php endif; ?>
 
             <form method="POST" action="">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="nom">Nom *</label>
                     <input type="text" 

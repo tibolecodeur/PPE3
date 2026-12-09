@@ -1,0 +1,11 @@
+# Seuls index.php et les ressources publiques (public/) sont accessibles depuis le navigateur.
+# Nécessite AllowOverride All (valeur par défaut de XAMPP/WAMP).
+
+Options -Indexes
+
+# Dossiers internes : code, vues, configuration, base de données, outils
+RedirectMatch 404 (?i)/(config|controller|model|view|database|\.git|\.claude)(/|$)
+
+# Fichiers sensibles où qu'ils soient (dumps, archives, documentation, fichiers cachés)
+RedirectMatch 404 (?i)\.(sql|rar|zip|md|log|ini|bak)$
+RedirectMatch 404 /\.(?!well-known)[^/]+$

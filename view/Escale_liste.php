@@ -352,6 +352,9 @@
                 justify-content: center;
             }
         }
+        /* Boutons de suppression envoyés en POST */
+        .form-inline { display: inline; margin: 0; }
+        .form-inline button { border: none; cursor: pointer; font: inherit; }
     </style>
 </head>
 <body>
@@ -456,12 +459,7 @@
                                            title="Modifier">
                                             ✏️ Modifier
                                         </a>
-                                        <a href="index.php?page=escale_supprimer&id_escale=<?= $escale['id_escale'] ?>" 
-                                           class="btn-small btn-danger" 
-                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette escale ?');"
-                                           title="Supprimer">
-                                            🗑️ Supprimer
-                                        </a>
+                                        <?= bouton_supprimer('index.php?page=escale_supprimer&id_escale=' . (int)$escale['id_escale'], 'Supprimer cette escale ?') ?>
                                     </div>
                                 </td>
                             </tr>
