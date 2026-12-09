@@ -92,6 +92,15 @@
             gap: 25px;
         }
         
+        .login-error {
+            background: #fdecea;
+            color: #b71c1c;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
         .form-group {
             display: flex;
             flex-direction: column;
@@ -192,17 +201,21 @@
                 <p class="subtitle">Port de La Rochelle</p>
             </div>
             
+            <?php if (!empty($error)): ?>
+                <div class="login-error" role="alert"><?= e($error) ?></div>
+            <?php endif; ?>
+            
             <!-- Formulaire de connexion -->
             <form method="post">
                 <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="user">Login :</label>
-                    <input type="text" name="user" id="user" required>
+                    <input type="text" name="user" id="user" value="<?= e($_POST['user'] ?? '') ?>" autocomplete="username" required>
                 </div>
                 
                 <div class="form-group">
                     <label for="password">Mot de passe :</label>
-                    <input type="password" name="password" id="password" required>
+                    <input type="password" name="password" id="password" autocomplete="current-password" required>
                 </div>
                 
                 <button type="submit" name="login" id="login-btn">Se connecter</button>
